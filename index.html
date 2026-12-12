@@ -15,7 +15,7 @@
       <h2>Set the intent.</h2>
       <div class="field"><label for="objective">Objective</label><select id="objective"><option value="awareness">Brand awareness</option><option value="product">Product launch</option><option value="event">Event promotion</option><option value="lead">Demand generation</option></select></div>
       <div class="field"><label for="audience">Audience</label><select id="audience"><option value="operators">Logistics operators</option><option value="retail">Retail &amp; commerce</option><option value="enterprise">Enterprise leaders</option><option value="partners">Delivery partners</option></select></div>
-      <div class="field"><label for="headline">Headline <span id="headline-count" class="muted"></span></label><textarea id="headline" rows="2" maxlength="150">The plan will change. So will we.</textarea></div>
+      <div class="field"><label for="headline">Headline <span id="headline-count" class="muted" aria-hidden="true"></span></label><textarea id="headline" rows="2" maxlength="150">The plan will change. So will we.</textarea></div>
       <div class="field"><label for="message">Supporting copy</label><textarea id="message" rows="3" maxlength="280">Stay ahead of the next delivery exception, not behind the last one.</textarea></div>
       <div class="field"><label for="cta">Call to action</label><input id="cta" maxlength="40" value="Discover Nash"></div>
       <button class="outline full" id="compose">↳ Recompose copy <span>RULE-BASED</span></button>
@@ -46,7 +46,7 @@
       <div class="section-head"><span class="index">04 / INTELLIGENCE</span><span class="section-label">BRAND AUDIT</span></div>
       <h2>Measure equilibrium.</h2><p class="intro-small">Inspectable logic, not a black box. Every check references a principle in Nash's brand system.</p>
       <div class="score-block"><div class="score-ring" id="score-ring"><div><span id="score">100</span><small>/ 100</small></div></div><div><span class="score-label" id="score-label">In balance</span><div class="score-detail" id="score-detail">6 of 6 checks passed</div><span class="caption mono">PROTOTYPE HEURISTIC</span></div></div>
-      <div id="audit-list" class="audit-list" aria-live="polite"></div>
+      <div class="quick-test"><span class="quick-label">THE 10-SECOND EXPERIMENT</span><div><button id="quick-break" class="outline">01 · Disrupt all</button><button id="quick-resolve" class="quick-resolve" disabled>02 · Resolve ↗</button></div></div><div id="audit-list" class="audit-list" aria-live="polite"></div>
       <div class="section-head secondary"><span class="index">05 / STRESS TEST</span><span class="section-label">INTRODUCE FRICTION</span></div>
       <p class="intro-small">Deliberately violate a principle. See the effect on every layout at once.</p>
       <div class="switches">
