@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Continuum Studio — a brand-aware creative experiment by Paul Browning, inspired by Nash."><title>Continuum Studio — Paul Browning × Nash</title><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css"><link rel="icon" href="assets/mark.svg"></head>
+<body>
+<header class="mast">
+  <div class="brand"><div class="brand-symbol"><i></i><i></i><i></i></div><span>continuum<span class="thin">studio</span><sup>01</sup></span></div>
+  <div class="mast-mid">THE CREATIVE EQUILIBRIUM EXPERIMENT</div>
+  <div class="credit"><span>Independent concept by <a href="https://montgomeryq-maker.github.io/" target="_blank" rel="noopener">Paul Browning</a></span><a href="https://www.nash.ai/brand" target="_blank" rel="noopener">Nash brand system ↗</a></div>
+</header>
+<main>
+  <section class="intro"><div><div class="eyebrow"><span class="tiny-orbit"></span> A STUDIO FOR A BRAND IN MOTION</div><h1>One brief.<br><span>Infinite equilibrium.</span></h1></div><div class="intro-copy"><p>A campaign is a system of moving parts. Change one input and the whole system adapts. Make something, push it out of balance, and bring it back into focus.</p><span class="tag">RULE-BASED PROTOTYPE · NO LIVE AI</span></div></section>
+  <section class="studio" aria-label="Interactive campaign studio">
+    <aside class="brief panel">
+      <div class="section-head"><span class="index">01 / INPUT</span><span class="section-label">CAMPAIGN BRIEF</span></div>
+      <h2>Set the intent.</h2>
+      <div class="field"><label for="objective">Objective</label><select id="objective"><option value="awareness">Brand awareness</option><option value="product">Product launch</option><option value="event">Event promotion</option><option value="lead">Demand generation</option></select></div>
+      <div class="field"><label for="audience">Audience</label><select id="audience"><option value="operators">Logistics operators</option><option value="retail">Retail &amp; commerce</option><option value="enterprise">Enterprise leaders</option><option value="partners">Delivery partners</option></select></div>
+      <div class="field"><label for="headline">Headline <span id="headline-count" class="muted"></span></label><textarea id="headline" rows="2" maxlength="150">The plan will change. So will we.</textarea></div>
+      <div class="field"><label for="message">Supporting copy</label><textarea id="message" rows="3" maxlength="280">Stay ahead of the next delivery exception, not behind the last one.</textarea></div>
+      <div class="field"><label for="cta">Call to action</label><input id="cta" maxlength="40" value="Discover Nash"></div>
+      <button class="outline full" id="compose">↳ Recompose copy <span>RULE-BASED</span></button>
+      <div class="section-head secondary"><span class="index">02 / DIRECTION</span><span class="section-label">ART DIRECTION</span></div>
+      <div class="directions" id="directions">
+        <button class="direction selected" data-direction="optics"><span class="swatch optics"></span><span><b>Optical field</b><small>Original procedural art</small></span><span class="select-indicator"></span></button>
+        <button class="direction" data-direction="courier"><img src="assets/courier.webp" alt=""><span><b>Street in motion</b><small>Nash brand imagery</small></span><span class="select-indicator"></span></button>
+        <button class="direction" data-direction="warehouse"><img src="assets/warehouse.webp" alt=""><span><b>Human scale</b><small>Nash brand imagery</small></span><span class="select-indicator"></span></button>
+        <button class="direction" data-direction="fabric"><img src="assets/fabric.webp" alt=""><span><b>Material study</b><small>Nash brand imagery</small></span><span class="select-indicator"></span></button>
+      </div>
+      <div class="field theme-field"><label>Canvas</label><div class="segmented" id="theme"><button data-theme="dark" class="selected">Deep space</button><button data-theme="light">Paper</button></div></div>
+      <div class="field"><label>Variation <span id="seed-label" class="muted">01</span></label><input type="range" min="1" max="12" value="1" id="variation"><div class="range-label"><span>RESTRAINED</span><span>EXPRESSIVE</span></div></div>
+    </aside>
+    <section class="canvas-panel">
+      <div class="section-head canvas-head"><div><span class="index">03 / OUTPUT</span><span class="section-label">LIVE CAMPAIGN</span></div><span id="live-state" class="live-state"><i></i> IN EQUILIBRIUM</span></div>
+      <div class="canvas-toolbar"><div class="formats" aria-label="Artwork formats"><button data-format="social" class="selected">Social <small>1:1</small></button><button data-format="web">Web <small>16:9</small></button><button data-format="poster">Poster <small>2:3</small></button></div><button id="download" class="icon-button" title="Download active artwork as PNG">↓ PNG</button></div>
+      <div class="stage" id="stage"><div class="stage-caption"><span id="format-label">SOCIAL · 1080 × 1080</span><span>LIVE ARTBOARD</span></div><div class="artwork-frame"><canvas id="artwork" width="1080" height="1080" aria-label="Rendered campaign artwork"></canvas><div id="jolt"></div></div><div class="stage-bottom"><span>PREVIEW / <span id="current-direction">OPTICAL FIELD</span></span><span>EXPORT = FULL RESOLUTION</span></div></div>
+      <div class="mini-head"><span>01 BRIEF → 03 FORMATS</span><span>COORDINATED CAMPAIGN</span></div>
+      <div class="contact-sheet" id="contact-sheet">
+        <button data-format="social" class="selected"><span class="mini-stage"><canvas id="mini-social" aria-label="Social preview"></canvas></span><span><b>01</b> Social <small>1080²</small></span></button>
+        <button data-format="web"><span class="mini-stage"><canvas id="mini-web" aria-label="Web preview"></canvas></span><span><b>02</b> Web <small>1920×1080</small></span></button>
+        <button data-format="poster"><span class="mini-stage"><canvas id="mini-poster" aria-label="Poster preview"></canvas></span><span><b>03</b> Poster <small>1600×2400</small></span></button>
+      </div>
+      <button class="pack-button" id="export-pack"><span><b>Export campaign pack</b><small>Three PNGs + editable brief + audit report (.zip)</small></span><span class="arrow">↗</span></button>
+      <div class="notice" id="export-status" role="status"></div>
+    </section>
+    <aside class="audit panel">
+      <div class="section-head"><span class="index">04 / INTELLIGENCE</span><span class="section-label">BRAND AUDIT</span></div>
+      <h2>Measure equilibrium.</h2><p class="intro-small">Inspectable logic, not a black box. Every check references a principle in Nash's brand system.</p>
+      <div class="score-block"><div class="score-ring" id="score-ring"><div><span id="score">100</span><small>/ 100</small></div></div><div><span class="score-label" id="score-label">In balance</span><div class="score-detail" id="score-detail">6 of 6 checks passed</div><span class="caption mono">PROTOTYPE HEURISTIC</span></div></div>
+      <div id="audit-list" class="audit-list" aria-live="polite"></div>
+      <div class="section-head secondary"><span class="index">05 / STRESS TEST</span><span class="section-label">INTRODUCE FRICTION</span></div>
+      <p class="intro-small">Deliberately violate a principle. See the effect on every layout at once.</p>
+      <div class="switches">
+        <label class="switch-row"><span>Flood with chartreuse<small>Signal becomes noise</small></span><input type="checkbox" id="break-color"><span class="toggle"></span></label>
+        <label class="switch-row"><span>Break color pairing<small>Wrong shade for canvas</small></span><input type="checkbox" id="break-pair"><span class="toggle"></span></label>
+        <label class="switch-row"><span>Override typography<small>Unapproved display type</small></span><input type="checkbox" id="break-type"><span class="toggle"></span></label>
+        <label class="switch-row"><span>Crowd the composition<small>Compress margins and hierarchy</small></span><input type="checkbox" id="break-spacing"><span class="toggle"></span></label>
+        <label class="switch-row"><span>Distort the lockup<small>Lose geometric integrity</small></span><input type="checkbox" id="break-logo"><span class="toggle"></span></label>
+        <label class="switch-row"><span>Inject marketing jargon<small>Oversell technology, not outcome</small></span><input type="checkbox" id="break-voice"><span class="toggle"></span></label>
+      </div>
+      <button class="break-all outline full" id="break-all">Introduce all disruptions <span>↗</span></button>
+      <button class="resolve" id="resolve"><div><b>Restore equilibrium</b><small>Apply corrections across the campaign</small></div><span>↗</span></button>
+      <div id="resolution-log" class="resolution-log" aria-live="polite">Awaiting intervention.</div>
+    </aside>
+  </section>
+  <section class="bottom-notes"><div><span class="eyebrow">THE THINKING</span><h2>Design as a system,<br>not a stamp.</h2></div><p>Nash's visual philosophy mirrors its product: a system that corrects toward balance as conditions shift. Continuum Studio translates a brief into coordinated creative and makes every correction visible. It is a proposal for human-directed brand tooling, not an official Nash product.</p><div><span class="eyebrow">PROVENANCE</span><p>Official Nash <a href="https://www.nash.ai/brand" target="_blank" rel="noopener">brand guidelines</a>, downloadable lockups and published imagery. Host Grotesk, Geist Mono and Instrument Serif are open-source fonts. Optical field is original procedural artwork. Copy recomposition, audit and correction use deterministic logic, not a generative model.</p></div></section>
+</main>
+<footer><img src="assets/logo-white.svg" alt="Nash brand reference"><span>CONTINUUM STUDIO / INDEPENDENT EXPERIMENT · DECEMBER 2026</span><a href="https://montgomeryq-maker.github.io/" target="_blank" rel="noopener">PAUL BROWNING ↗</a></footer>
+<script src="studio.js"></script></body></html>
