@@ -55,3 +55,7 @@ h1{font-size:clamp(37px,4.5vw,68px)}
 @media(max-width:850px){.intro{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}.intro>div:first-child{grid-column:1/-1}.intro-copy{align-self:center}.hero-art canvas{max-height:140px}}
 @media(max-width:590px){.mast{gap:8px;align-items:center}.brand{font-size:20px;gap:6px}.brand-symbol{width:25px;flex-shrink:0}.credit{font-size:10px;min-width:0}.credit span{line-height:1.35}.credit span a{display:inline-block}.intro{grid-template-columns:minmax(0,1fr) minmax(92px,.7fr);gap:12px;padding:22px 0}.intro-copy{margin-top:0}.intro-copy p{font-size:12px;line-height:1.45;margin-bottom:8px}.intro-copy .tag{font-size:8px;padding:5px}.hero-art canvas{max-height:130px}.contact-sheet .mini-stage{height:104px}.study-grid .study-preview{height:84px}.edit-type{grid-template-columns:auto minmax(0,1fr) 35px}}
 @media(max-width:350px){.brand{font-size:17px}.credit{font-size:9px}.brand-symbol{width:21px}.intro-copy .tag{font-size:7px}}
+.arrow-icon{display:inline-block;position:relative;width:13px;height:13px;flex:0 0 13px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;margin-right:2px}
+.arrow-icon:after{content:"";position:absolute;top:5px;right:-2px;width:15px;height:1.5px;transform:rotate(-45deg);background:currentColor;transform-origin:center}
+.arrow-icon.down{transform:rotate(90deg);width:9px;height:9px;flex-basis:9px}
+.arrow-icon.down:after{width:11px;top:3px}
