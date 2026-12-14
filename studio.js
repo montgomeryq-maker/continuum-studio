@@ -36,7 +36,7 @@ const imageGroups={
 const imageOptions=Object.values(imageGroups).flat();
 const imageIds=new Set(imageOptions.map(o=>o.id));
 const directions={optics:'Optical field',typography:'Type in motion',editorial:'Editorial',network:'Network',signal:'Signal',...Object.fromEntries(imageOptions.map(o=>[o.id,o.label]))};
-function directionName(id){let category=Object.entries(imageGroups).find(([,opts])=>opts.some(o=>o.id===id));return category?category[0][0].toUpperCase()+category[0].slice(1)+' / '+directions[id]:directions[id]} 
+function directionName(id){let category=Object.entries(imageGroups).find(([,opts])=>opts.some(o=>o.id===id));return category?category[0][0].toUpperCase()+category[0].slice(1)+' / '+directions[id]:directions[id]}
 function initDirections(){
  for(const [group,options] of Object.entries(imageGroups)){
   const container=$(group+'-options');
@@ -214,22 +214,42 @@ function graphic(ctx,W,H,s,dark,accent){const rng=rand(s.seed*33+13),mid=Math.mi
  }
  ctx.restore()
 }
-// Feather each copy area into the photograph/artwork rather than placing text on a solid box.
+// Use a coherent, feathered tonal field, aligned with the actual reading order
+// rather than placing individual shadow boxes behind the type.
 function imageScrim(ctx,W,H,layout,s,dark){
- const rgb=dark?'1,5,30':'248,250,252';
- ctx.save();ctx.fillStyle='rgba('+rgb+',.12)';ctx.fillRect(0,0,W,H);
- for(const k of ['headline','message','cta','logo']){
-  if(!visible(k,s))continue;const b=toPx(layout[k],W,H);
-  const x=b.x+b.w/2,y=b.y+b.h/2,rx=b.w*.8+W*.07,ry=b.h*.8+H*.07;
-  ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
-  const gradient=ctx.createRadialGradient(0,0,0,0,0,1);
-  gradient.addColorStop(0,'rgba('+rgb+',.96)');
-  gradient.addColorStop(.53,'rgba('+rgb+',.92)');
-  gradient.addColorStop(.78,'rgba('+rgb+',.55)');
-  gradient.addColorStop(1,'rgba('+rgb+',0)');
-  ctx.fillStyle=gradient;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ const rgb=dark?'1,5,30':'248,250,252',strength=dark?.83:.94;
+ const Ht=layout.headline,M=layout.message;
+ const sameSide=Math.abs((Ht.x+Ht.w/2)-(M.x+M.w/2))<.17;
+ const sideLayout=sameSide&&Ht.w<.65&&M.w<.65;
+ const gradient=(horizontal,bands)=>{
+  const g=ctx.createLinearGradient(0,0,horizontal?W:0,horizontal?0:H);
+  for(let i=0;i<=40;i++){
+   const t=i/40;let opacity=.03;
+   for(const [lo,hi,feather,weight] of bands){
+    const d=t<lo?lo-t:t>hi?t-hi:0,fade=clamp(1-d/feather,0,1);
+    opacity=Math.max(opacity,weight*fade*fade*(3-2*fade));
+   }
+   g.addColorStop(t,'rgba('+rgb+','+opacity.toFixed(3)+')');
+  }
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ };
+ ctx.save();
+ if(sideLayout){
+  let lo=Math.min(Ht.x,M.x),hi=Math.max(Ht.x+Ht.w,M.x+M.w);
+  if(s.cta){lo=Math.min(lo,layout.cta.x);hi=Math.max(hi,layout.cta.x+layout.cta.w)}
+  // Let the shaded area bleed fully to the nearer edge.
+  if((lo+hi)/2<.5)lo=0;else hi=1;
+  gradient(true,[[lo,hi,.15,strength]]);
+  gradient(false,[[0,.06,.12,.64],[.90,1,.14,.85]]);
+ }else{
+  const bands=[[0,.06,.13,.62],[.92,1,.15,.86]];
+  for(const k of ['headline','message','cta','logo']){
+   if(!visible(k,s))continue;const b=layout[k];
+   bands.push([b.y,b.y+b.h,.15,strength]);
+  }
+  gradient(false,bands);
  }
- ctx.restore()
+ ctx.restore();
 }
 function renderCanvas(canvas,format,s,scale=1,study=s.study,preview=false){
  let f=formats[format],W=f.w,H=f.h;canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);let ctx=canvas.getContext('2d');ctx.scale(canvas.width/W,canvas.height/H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const v=s.violations,dark=s.theme==='dark',unit=Math.min(W,H)/1080;
