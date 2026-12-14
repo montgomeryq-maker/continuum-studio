@@ -13,3 +13,12 @@ The Inspector measures sampled pixel palette proximity, chartreuse distribution 
 
 ## V3
 Format-specific portrait, card and backdrop compositions; text-only CTAs on physical designs; live hero preview and synchronized study labels. Recompose updates untouched copy, preserves manual edits and CTA, and offers explicit replacement with Undo. The raster Inspector distinguishes palette proximity from a broad, approximate bright yellow-green signal metric (including lighting and compression variation).
+
+
+## V3.2
+Photography and Illustration are collapsible, thumbnail-based art direction groups, with seven distinct choices in each. All fourteen assets are available locally so artwork rendering, crop adjustment, the gallery, inspection and PNG exports remain same-origin. Image directions use a full-bleed composition by default with feathered, theme-aware contrast behind text; manual art geometry remains editable. The coordinated nine-format gallery is a collapsible “09 Formats” section. Instrument Serif remains restricted to the Editorial direction under the official brand guide §07.
+
+Image sources (used for this independent creative concept, not as a claim of original photography or illustration):
+- Photography: the five §11 examples at https://www.nash.ai/brand (courier, warehouse, night van, cyclist, aerial rail).
+- Supplemental photography: first-mile drone (https://www.nash.ai/assets/first-meter/drone-package-sunrise.jpg) and overhead fulfillment (https://www.nash.ai/assets/verticals/wholesale.webp), both published on Nash's official homepage.
+- Illustration: all seven examples from §12 of https://www.nash.ai/brand (Hopper, Van Eyck, Van Gogh, Turner, Raffaëlli, general store engraving, Venice etching).

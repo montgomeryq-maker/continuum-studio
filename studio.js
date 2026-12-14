@@ -11,7 +11,52 @@ const formats={
  ad:{w:2550,h:3300,label:'Print ad',spec:'8.5 × 11 in'},
  sticker:{w:900,h:900,label:'Packaging sticker',spec:'3 × 3 in'}
 };
-const directions={optics:'Optical field',courier:'Street in motion',warehouse:'Human scale',fabric:'Material study',typography:'Type in motion',editorial:'Editorial',network:'Network',signal:'Signal'};
+// The five photography examples and seven illustrations in the published brand guide,
+ // plus two complementary logistics photographs from Nash's public site.
+const imageGroups={
+ photography:[
+  {id:'courier',label:'Street in motion',detail:'Motorcycle courier',source:'Nash guide'},
+  {id:'warehouse',label:'Human scale',detail:'Warehouse worker',source:'Nash guide'},
+  {id:'van',label:'Night delivery',detail:'Van / long exposure',source:'Nash guide'},
+  {id:'cyclist',label:'City cyclist',detail:'Signal in motion',source:'Nash guide'},
+  {id:'rail',label:'Aerial rail',detail:'Infrastructure from above',source:'Nash guide'},
+  {id:'drone',label:'First mile',detail:'Drone delivery at sunrise',source:'Nash site'},
+  {id:'fulfillment',label:'Fulfillment',detail:'Pallet and worker from above',source:'Nash site'}
+ ],
+ illustration:[
+  {id:'hopper',label:'Nighthawks',detail:'Hopper · courier scooter',source:'Nash guide'},
+  {id:'arnolfini',label:'Arnolfini portrait',detail:'Van Eyck · sidewalk robot',source:'Nash guide'},
+  {id:'vangogh',label:'Starry Night',detail:'Van Gogh · delivery drone',source:'Nash guide'},
+  {id:'turner',label:'Classical ruins',detail:'Turner · courier',source:'Nash guide'},
+  {id:'paris',label:'Paris street',detail:'Raffaëlli · package runner',source:'Nash guide'},
+  {id:'generalstore',label:'General store',detail:'Vintage engraving · rovers',source:'Nash guide'},
+  {id:'venice',label:'Venice canals',detail:'Cross-hatch etching · drone',source:'Nash guide'}
+ ]
+};
+const imageOptions=Object.values(imageGroups).flat();
+const imageIds=new Set(imageOptions.map(o=>o.id));
+const directions={optics:'Optical field',typography:'Type in motion',editorial:'Editorial',network:'Network',signal:'Signal',...Object.fromEntries(imageOptions.map(o=>[o.id,o.label]))};
+function directionName(id){let category=Object.entries(imageGroups).find(([,opts])=>opts.some(o=>o.id===id));return category?category[0][0].toUpperCase()+category[0].slice(1)+' / '+directions[id]:directions[id]} 
+function initDirections(){
+ for(const [group,options] of Object.entries(imageGroups)){
+  const container=$(group+'-options');
+  for(const option of options){
+   const b=document.createElement('button');b.type='button';b.className='direction direction-option';b.dataset.direction=option.id;
+   const im=document.createElement('img');im.src='assets/'+option.id+'.webp';im.alt='';im.loading='lazy';
+   const copy=document.createElement('span'),name=document.createElement('b'),detail=document.createElement('small');
+   name.textContent=option.label;detail.textContent=option.detail+' · '+option.source;copy.append(name,detail);b.append(im,copy);container.append(b);
+  }
+  $(group+'-group').addEventListener('toggle',()=>{if($(group+'-group').open){for(const other of Object.keys(imageGroups)){if(other!==group)$(other+'-group').open=false}}});
+ }
+}
+function updateDirectionGroups(id){
+ for(const [group,options] of Object.entries(imageGroups)){
+  const active=options.find(o=>o.id===id),current=$(group+'-current');
+  $(group+'-group').classList.toggle('active-direction',!!active);
+  $(group+'-thumb').src='assets/'+(active||options[0]).id+'.webp';
+  current.textContent=active?active.label:('7 images · '+(group==='photography'?'Nash imagery':'Nash brand guide'));
+ }
+}
 const studies=['Field','Split','Monument','Frame','Centered','Asymmetric'];
 const names={headline:'Headline',message:'Supporting copy',cta:'Call to action',logo:'Official logo',art:'Artwork / graphic'};
 const elements=['art','headline','message','cta','logo'];
@@ -28,7 +73,7 @@ const copyBanks={
 function loadImage(name,path){return new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>{img[name]=im;resolve()};im.onerror=()=>reject(new Error('Unable to load '+path));im.src=path;})}
 const font=(size,weight=500,family='Host Grotesk')=>weight+' '+size+'px "'+family+'",Arial,sans-serif';
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,Math.min(r,w/2,h/2))}
-function cover(ctx,image,x,y,w,h,focus=.5){let s=Math.max(w/image.width,h/image.height),sw=w/s,sh=h/s,sx=(image.width-sw)*focus,sy=(image.height-sh)*.45;ctx.drawImage(image,sx,sy,sw,sh,x,y,w,h)}
+function cover(ctx,image,x,y,w,h,focus=.5){let s=Math.max(w/image.width,h/image.height),sw=w/s,sh=h/s,sx=(image.width-sw)*focus,sy=(image.height-sh)*focus;ctx.drawImage(image,sx,sy,sw,sh,x,y,w,h)}
 function wrap(ctx,text,width){let words=text.split(/\s+/).filter(Boolean),lines=[],line='';for(const word of words){if(ctx.measureText(word).width>width){if(line){lines.push(line);line=''}let part='';for(const ch of word){if(part&&ctx.measureText(part+ch).width>width){lines.push(part);part=ch}else part+=ch}line=part;continue}let next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>width){lines.push(line);line=word}else line=next}if(line)lines.push(line);return lines}
 function block(ctx,text,x,y,w,maxH,size,min,weight,family,color,leading=1.02){if(!text)return y;let lines;for(;size>min;size-=2){ctx.font=font(size,weight,family);lines=wrap(ctx,text,w);if(lines.length*size*leading<=maxH)break}ctx.font=font(size,weight,family);lines=wrap(ctx,text,w);const max=Math.max(1,Math.floor(maxH/(size*leading)));if(lines.length>max){lines=lines.slice(0,max);let s=lines[max-1];while(s&&ctx.measureText(s+'…').width>w)s=s.slice(0,-1);lines[max-1]=s+'…'}ctx.fillStyle=color;ctx.textBaseline='top';lines.forEach((l,i)=>ctx.fillText(l,x,y+i*size*leading));return y+lines.length*size*leading}
 function rand(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let z=Math.imul(t^t>>>15,t|1);z^=z+Math.imul(z^z>>>7,z|61);return ((z^z>>>14)>>>0)/4294967296}}
@@ -139,6 +184,7 @@ function baseLayout(format,s,study=s.study){
  if(format==='sticker'){H.size*=.91;M.size*=.94}
  let lw=wide?.155:.21,lh=lw*f.w/f.h*410/1760;
  const L=box(.94-lw,.94-lh,lw,lh,'right');
+ if(imageIds.has(s.direction))A=box(0,0,1,1);
  let out={headline:H,message:M,cta:C,logo:L,art:A};
  if(s.violations?.spacing){H.x=.012;H.w=Math.min(.98,H.w+.13);H.size*=1.5;M.x=.015;M.y=H.y+H.h*.66;C.x=.01;C.y=.93}
  if(s.violations?.logo){L.h*=1.8;L.x=.95-L.w;L.y=.94-L.h}
@@ -168,6 +214,23 @@ function graphic(ctx,W,H,s,dark,accent){const rng=rand(s.seed*33+13),mid=Math.mi
  }
  ctx.restore()
 }
+// Feather each copy area into the photograph/artwork rather than placing text on a solid box.
+function imageScrim(ctx,W,H,layout,s,dark){
+ const rgb=dark?'1,5,30':'248,250,252';
+ ctx.save();ctx.fillStyle='rgba('+rgb+',.12)';ctx.fillRect(0,0,W,H);
+ for(const k of ['headline','message','cta','logo']){
+  if(!visible(k,s))continue;const b=toPx(layout[k],W,H);
+  const x=b.x+b.w/2,y=b.y+b.h/2,rx=b.w*.8+W*.07,ry=b.h*.8+H*.07;
+  ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
+  const gradient=ctx.createRadialGradient(0,0,0,0,0,1);
+  gradient.addColorStop(0,'rgba('+rgb+',.96)');
+  gradient.addColorStop(.53,'rgba('+rgb+',.92)');
+  gradient.addColorStop(.78,'rgba('+rgb+',.55)');
+  gradient.addColorStop(1,'rgba('+rgb+',0)');
+  ctx.fillStyle=gradient;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ }
+ ctx.restore()
+}
 function renderCanvas(canvas,format,s,scale=1,study=s.study,preview=false){
  let f=formats[format],W=f.w,H=f.h;canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);let ctx=canvas.getContext('2d');ctx.scale(canvas.width/W,canvas.height/H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const v=s.violations,dark=s.theme==='dark',unit=Math.min(W,H)/1080;
  const background=v.color?colors.signal:dark?colors.ink:colors.white,text=v.color?colors.ink:dark?colors.white:colors.ink,secondary=v.color?colors.ink:dark?colors.steel:colors.line,accent=v.pair?(dark?colors.olive:colors.signal):(dark?colors.signal:colors.olive);
@@ -180,8 +243,9 @@ function renderCanvas(canvas,format,s,scale=1,study=s.study,preview=false){
   const gx=lc.createLinearGradient(0,0,p.w,0);gx.addColorStop(0,'transparent');gx.addColorStop(fade,'#fff');gx.addColorStop(1-fade,'#fff');gx.addColorStop(1,'transparent');lc.fillStyle=gx;lc.fillRect(0,0,p.w,p.h);
   const gy=lc.createLinearGradient(0,0,0,p.h);gy.addColorStop(0,'transparent');gy.addColorStop(fade,'#fff');gy.addColorStop(1-fade,'#fff');gy.addColorStop(1,'transparent');lc.fillStyle=gy;lc.fillRect(0,0,p.w,p.h);
   ctx.drawImage(layer,0,0,p.w,p.h);
- }else graphic(ctx,p.w,p.h,s,dark&&!v.color,accent);
+ }else{if(imageIds.has(s.direction)&&v.color)ctx.globalAlpha=.28;graphic(ctx,p.w,p.h,s,dark&&!v.color,accent);ctx.globalAlpha=1;}
  ctx.restore();
+ if(imageIds.has(s.direction)&&img[s.direction]&&!v.color)imageScrim(ctx,W,H,layout,s,dark);
  // The small technical folio remains outside the editable campaign objects.
  ctx.fillStyle=secondary;ctx.font=font(17*unit,500,'Geist Mono');ctx.textBaseline='top';ctx.fillText('AUTONOMIC LOGISTICS',W*.065,H*.032);ctx.textAlign='right';ctx.fillText((studies[study].toUpperCase()+' / '+String(s.seed).padStart(2,'0')),W*.935,H*.032);ctx.textAlign='left';
  let title=v.voice?'AI-powered hypergrowth. Synergize everything.':s.headline||'Add a campaign headline.',body=v.voice?'Unlock frictionless end-to-end game-changing digital transformation.':s.message;
@@ -241,7 +305,7 @@ function updateOverlay(s){const el=$('edit-overlay');el.hidden=!editMode;$('edit
 }
 function render(full=true){let s=snapshot(),cs=checks(s),passed=cs.filter(x=>x.pass).length,score=Math.round(passed/cs.length*100);renderCanvas($('artwork'),s.format,s);fitArtboard();if(full&&!drag)renderCanvas($('hero-preview'),s.format,s,Math.min(.45,600/Math.max(formats[s.format].w,formats[s.format].h)));$('replace-copy').hidden=!['headline','message'].some(k=>editedCopy(k)&&!state.locks[k]);
  if(full&&!drag){for(let i=0;i<studies.length;i++)renderCanvas($('study-'+i),s.format,s,Math.min(.48,440/Math.max(formats[s.format].w,formats[s.format].h)),i,true);for(let f of Object.keys(formats))renderCanvas($('mini-'+f),f,s,Math.min(.70,500/Math.max(formats[f].w,formats[f].h)))}
- const f=formats[s.format];$('format-label').textContent=f.label.toUpperCase()+' · '+f.w+' × '+f.h;$('current-direction').textContent=directions[s.direction].toUpperCase()+' · '+studies[s.study].toUpperCase();$('headline-count').textContent=s.headline.length+'/78';$('seed-label').textContent=String(s.seed).padStart(2,'0');$('format-select').value=s.format;$('score').textContent=score;$('score-label').textContent=passed===cs.length?'In balance':passed>=3?'Under tension':'Out of balance';$('score-detail').textContent=passed+' of '+cs.length+' checks passed · '+f.label;$('score-ring').style.background='conic-gradient('+(passed===cs.length?(state.corrected?'#C9FF00':'#B1C4DC'):'#F3A68A')+' '+score+'%, #24384f 0)';$('live-state').className='live-state '+(passed===cs.length?(s.corrected?'corrected':''):'friction');$('live-state').innerHTML='<i></i> '+(passed===cs.length?(s.corrected?'RESOLUTION CONFIRMED':'IN EQUILIBRIUM'):'FRICTION DETECTED');
+ const f=formats[s.format];$('format-label').textContent=f.label.toUpperCase()+' · '+f.w+' × '+f.h;$('current-direction').textContent=directionName(s.direction).toUpperCase()+' · '+studies[s.study].toUpperCase();$('headline-count').textContent=s.headline.length+'/78';$('seed-label').textContent=String(s.seed).padStart(2,'0');$('format-select').value=s.format;$('formats-current').textContent=f.label+' · '+f.spec;updateDirectionGroups(s.direction);$('score').textContent=score;$('score-label').textContent=passed===cs.length?'In balance':passed>=3?'Under tension':'Out of balance';$('score-detail').textContent=passed+' of '+cs.length+' checks passed · '+f.label;$('score-ring').style.background='conic-gradient('+(passed===cs.length?(state.corrected?'#C9FF00':'#B1C4DC'):'#F3A68A')+' '+score+'%, #24384f 0)';$('live-state').className='live-state '+(passed===cs.length?(s.corrected?'corrected':''):'friction');$('live-state').innerHTML='<i></i> '+(passed===cs.length?(s.corrected?'RESOLUTION CONFIRMED':'IN EQUILIBRIUM'):'FRICTION DETECTED');
  $('audit-list').replaceChildren(...cs.map(a=>{let n=document.createElement('div');n.className='audit-check'+(a.pass?'':' fail');n.innerHTML='<span class="audit-icon">'+(a.pass?'✓':'!')+'</span><div><h3>'+a.name+' <small>'+a.section+'</small></h3><p>'+(a.pass?a.good:a.bad)+'</p></div>';if(!a.pass){let b=document.createElement('button');b.className='fix';b.textContent='Resolve this issue';b.setAttribute('aria-label','Resolve '+a.name);b.onclick=()=>fix([a.id]);n.lastChild.append(b)}return n}));
  $('resolve').disabled=passed===cs.length;$('quick-resolve').disabled=passed===cs.length;
  for(let [attr,key] of [['format','format'],['direction','direction'],['theme','theme'],['study','study']])document.querySelectorAll('[data-'+attr+']').forEach(b=>{let sel=String(b.dataset[attr])===String(s[key]);b.classList.toggle('selected',sel);b.setAttribute('aria-pressed',sel)});
@@ -257,7 +321,7 @@ function keyMove(e){if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].include
 function setGeometry(k,value){if(state.locks[selected])return;let b=layoutFor(state.format,snapshot())[selected];remember();b[k]=value;override(state.format,selected,b);changed('Manual placement updated. Geometry rechecked.')}
 function initGallery(){for(let i=0;i<studies.length;i++){let b=document.createElement('button');b.dataset.study=i;b.innerHTML='<span class="study-preview"><canvas id="study-'+i+'" aria-label="'+studies[i]+' layout"></canvas></span><span class="study-name"><small>0'+(i+1)+'</small>'+studies[i]+'</span>';b.onclick=()=>selectStudy(i);$('studies').append(b)}let i=0;for(let [k,f] of Object.entries(formats)){let b=document.createElement('button');b.dataset.format=k;b.innerHTML='<span class="mini-stage"><canvas id="mini-'+k+'" aria-label="'+f.label+' preview"></canvas></span><span><b>0'+(++i)+'</b> '+f.label+' <small>'+f.spec+'</small></span>';b.onclick=()=>{state.format=k;changed('Viewing '+f.label+'. Manual edits are format-specific.')};$('contact-sheet').append(b)}}
 function png(format,s){return new Promise((res,rej)=>{let c=document.createElement('canvas');renderCanvas(c,format,s);c.toBlob(b=>b?res(b):rej(Error('PNG export failed')),'image/png')})}
-async function exportPack(){let button=$('export-pack'),status=$('export-status');button.disabled=true;status.textContent='Rendering nine full-resolution artboards…';try{let s=snapshot(),files=[],i=0;for(let f of Object.keys(formats)){let b=await png(f,s);files.push({name:'continuum-'+f+'.png',data:new Uint8Array(await b.arrayBuffer())});status.textContent='Rendered '+(++i)+' / 9 formats…'}let enc=new TextEncoder(),report='CONTINUUM STUDIO V3 — Paul Browning\nRule-based prototype; no live AI.\nGuidelines: https://www.nash.ai/brand\n5% safe guide and 9% logo width are prototype heuristics, not official measurements.\n';for(let [k,f] of Object.entries(formats)){report+='\n'+f.label+' · '+f.w+'×'+f.h+' · '+f.spec+'\n'+checks(s,k).map(a=>(a.pass?'PASS':'FAIL')+' '+a.name+' ('+a.section+'): '+(a.pass?a.good:a.bad)).join('\n')+'\n'}report+='\nPhysical formats are raster concepts; verify specs, bleed and color before printing. Nash assets are for this independent concept.';files.push({name:'brief.json',data:enc.encode(JSON.stringify(s,null,2))},{name:'brand-audit.txt',data:enc.encode(report)});download(zip(files),'continuum-campaign-v3.zip');status.textContent='Campaign pack generated · 9 PNGs, editable brief and audit.'}catch(e){status.textContent='Export failed: '+e.message}finally{button.disabled=false}}
+async function exportPack(){let button=$('export-pack'),status=$('export-status');button.disabled=true;status.textContent='Rendering nine full-resolution artboards…';try{let s=snapshot(),files=[],i=0;for(let f of Object.keys(formats)){let b=await png(f,s);files.push({name:'continuum-'+f+'.png',data:new Uint8Array(await b.arrayBuffer())});status.textContent='Rendered '+(++i)+' / 9 formats…'}let enc=new TextEncoder(),report='CONTINUUM STUDIO V3.2 — Paul Browning\nRule-based prototype; no live AI.\nGuidelines: https://www.nash.ai/brand\n5% safe guide and 9% logo width are prototype heuristics, not official measurements.\n';for(let [k,f] of Object.entries(formats)){report+='\n'+f.label+' · '+f.w+'×'+f.h+' · '+f.spec+'\n'+checks(s,k).map(a=>(a.pass?'PASS':'FAIL')+' '+a.name+' ('+a.section+'): '+(a.pass?a.good:a.bad)).join('\n')+'\n'}report+='\nPhysical formats are raster concepts; verify specs, bleed and color before printing. Nash assets are for this independent concept.';files.push({name:'brief.json',data:enc.encode(JSON.stringify(s,null,2))},{name:'brand-audit.txt',data:enc.encode(report)});download(zip(files),'continuum-campaign-v3.2.zip');status.textContent='Campaign pack generated · 9 PNGs, editable brief and audit.'}catch(e){status.textContent='Export failed: '+e.message}finally{button.disabled=false}}
 function luminance(r,g,b){const f=x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)}
 const palette=['#F8FAFC','#E5EDF6','#B1C4DC','#5A7498','#314868','#0B1F3A','#01051E','#C9FF00','#193000'];
 function measureImage(source,w,h,label){let c=document.createElement('canvas'),scale=Math.min(1,360/Math.max(w,h));c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));let ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0,c.width,c.height);let data=ctx.getImageData(0,0,c.width,c.height).data,p=palette.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]),hist=new Uint32Array(10),lum=[],signal=0,total=0,edgeSignal=0,edge=0;
@@ -269,11 +333,11 @@ function showInspection(d){inspectorData=d;$('inspector-summary').textContent=d.
 function clearInspector(){if(inspectorUrl)URL.revokeObjectURL(inspectorUrl);inspectorUrl=null;inspectorData=null;$('upload-preview').hidden=true;$('upload-preview').removeAttribute('src');$('upload').value='';$('upload-info').textContent='No artwork selected.';$('inspector-summary').textContent='Measured results appear here. Image inspection is deterministic, not a visual AI judgment.';$('palette-result').replaceChildren();$('inspector-results').replaceChildren();$('human-review').hidden=true;$('clear-upload').disabled=true}
 async function inspectFile(file){if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20*1024*1024){$('upload-info').textContent='Choose PNG, JPEG or WebP up to 20 MB.';return}clearInspector();let url=URL.createObjectURL(file),im=new Image();inspectorUrl=url;im.onload=()=>{if(inspectorUrl!==url)return;try{let d=measureImage(im,im.naturalWidth,im.naturalHeight,file.name);$('upload-preview').src=url;$('upload-preview').hidden=false;$('upload-info').textContent=file.name+' · Processed locally.';showInspection(d)}catch(e){$('upload-info').textContent=e.message}};im.onerror=()=>{if(inspectorUrl===url)$('upload-info').textContent='Unable to decode this file.'};im.src=url}
 $('upload').addEventListener('change',e=>inspectFile(e.target.files[0]));for(let evt of ['dragenter','dragover'])$('upload-drop').addEventListener(evt,e=>{e.preventDefault();$('upload-drop').classList.add('drag')});$('upload-drop').addEventListener('dragleave',()=> $('upload-drop').classList.remove('drag'));$('upload-drop').addEventListener('drop',e=>{e.preventDefault();$('upload-drop').classList.remove('drag');inspectFile(e.dataTransfer.files[0])});$('clear-upload').onclick=clearInspector;$('inspect-current').onclick=()=>{clearInspector();const c=$('artwork');try{showInspection(measureImage(c,c.width,c.height,'Current '+formats[state.format].label+' artboard'));$('upload-preview').src=c.toDataURL('image/png');$('upload-preview').hidden=false;$('upload-info').textContent='Current '+formats[state.format].label+' artboard · Measured locally.'}catch(e){$('upload-info').textContent=e.message}};$('inspect-export').onclick=()=>{if(!inspectorData)return;let d=inspectorData,review=[...document.querySelectorAll('#human-review input')].map(n=>(n.checked?'Reviewed: ':'Not reviewed: ')+n.value);let t='CONTINUUM STUDIO · BRAND INSPECTOR\n'+d.label+' '+d.width+'×'+d.height+'\n'+d.source+'\n\n'+d.items.map(i=>i.name+': '+i.value+' ('+i.status+')\n'+i.detail).join('\n\n')+'\n\nHUMAN REVIEW (not machine verified)\n'+review.join('\n');download(new Blob([t],{type:'text/plain'}),'continuum-inspection.txt')};
-initGallery();for(let id of ['objective','audience','headline','message','cta']){$(id).addEventListener('focus',()=>{remember()});$(id).addEventListener('input',()=>changed());$(id).addEventListener('change',()=>changed())}
+initDirections();initGallery();for(let id of ['objective','audience','headline','message','cta']){$(id).addEventListener('focus',()=>{remember()});$(id).addEventListener('input',()=>changed());$(id).addEventListener('change',()=>changed())}
 $('cta-preset').addEventListener('focus',remember);$('cta-preset').addEventListener('change',e=>{let v=e.target.value;if(v==='none')$('cta').value='';else if(v!=='custom')$('cta').value=v;else if(!$('cta').value)$('cta').value='';$('cta').hidden=v!=='custom';changed()});$('compose').onclick=()=>{remember();compose()};$('replace-copy').onclick=()=>{if(confirm('Replace edited headline and supporting copy with new template copy? You can undo this.')){remember();compose(true)}};for(let k of ['objective','audience'])$(k).addEventListener('change',()=>{$('compose-status').textContent='Brief changed. Recompose to apply the selected objective and audience.'});
-document.querySelectorAll('[data-direction]').forEach(b=>b.onclick=()=>{remember();state.direction=b.dataset.direction;changed()});document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{remember();state.theme=b.dataset.theme;changed()});$('format-select').onchange=e=>{state.format=e.target.value;changed('Viewing '+formats[state.format].label+'. Manual edits are format-specific.')};$('variation').oninput=e=>{state.seed=Number(e.target.value);changed()};$('crop').oninput=e=>{state.crop=Number(e.target.value)/100;changed()};for(let k of breaks)$('break-'+k).onchange=()=>changed();
+document.querySelectorAll('[data-direction]').forEach(b=>b.onclick=()=>{if(state.direction===b.dataset.direction)return;remember();state.direction=b.dataset.direction;changed();const group=b.closest('.direction-group');if(group){group.open=false;group.querySelector('summary').focus()}});document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{remember();state.theme=b.dataset.theme;changed()});$('format-select').onchange=e=>{state.format=e.target.value;changed('Viewing '+formats[state.format].label+'. Manual edits are format-specific.')};$('variation').oninput=e=>{state.seed=Number(e.target.value);changed()};$('crop').oninput=e=>{state.crop=Number(e.target.value)/100;changed()};for(let k of breaks)$('break-'+k).onchange=()=>changed();
 function disrupt(){remember();for(let k of breaks)$('break-'+k).checked=true;changed('Disruptions introduced across campaign.')} $('break-all').onclick=disrupt;$('quick-break').onclick=disrupt;$('resolve').onclick=restore;$('quick-resolve').onclick=restore;
 $('edit-mode').onclick=()=>{editMode=!editMode;updateOverlay(snapshot())};$('element-select').onchange=e=>{selected=e.target.value;updateOverlay(snapshot())};$('lock-element').onclick=lockSelected;$('undo').onclick=undo;$('reset-layout').onclick=()=>{remember();let current=layoutFor(state.format,snapshot());state.overrides[state.format]={};for(let k of elements)if(state.locks[k])state.overrides[state.format][k]=current[k];changed('Current layout reset; locked elements retained.')};
 for(let k of ['x','y','w','h'])$('geom-'+k).onchange=e=>{let value=Number(e.target.value);if(Number.isFinite(value))setGeometry(k,clamp(value/100,k==='w'||k==='h'?.025:-.3,1.2))};$('align').onchange=e=>setGeometry('align',e.target.value);$('type-scale').onchange=e=>setGeometry('size',Number(e.target.value));$('export-pack').onclick=exportPack;$('download').onclick=async()=>{try{let s=snapshot();download(await png(s.format,s),'continuum-'+s.format+'.png');$('export-status').textContent='PNG generated · '+formats[s.format].w+' × '+formats[s.format].h+' pixels.'}catch(e){$('export-status').textContent='Export failed: '+e.message}};
 window.addEventListener('resize',()=>{if(ready)fitArtboard()});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();undo()}});
-Promise.all([document.fonts.load('500 60px "Host Grotesk"'),document.fonts.load('400 20px "Geist Mono"'),document.fonts.load('400 80px "Instrument Serif"'),loadImage('white','assets/logo-white.svg'),loadImage('dark','assets/logo-dark.svg'),loadImage('courier','assets/courier.webp'),loadImage('warehouse','assets/warehouse.webp'),loadImage('fabric','assets/fabric.webp')]).then(()=>{ready=true;render()}).catch(e=>{$('export-status').textContent=e.message;ready=true;render()});
+Promise.all([document.fonts.load('500 60px "Host Grotesk"'),document.fonts.load('400 20px "Geist Mono"'),document.fonts.load('400 80px "Instrument Serif"'),loadImage('white','assets/logo-white.svg'),loadImage('dark','assets/logo-dark.svg'),...imageOptions.map(o=>loadImage(o.id,'assets/'+o.id+'.webp'))]).then(()=>{ready=true;render()}).catch(e=>{$('export-status').textContent=e.message;ready=true;render()});
