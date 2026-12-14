@@ -25,3 +25,6 @@ Image sources (used for this independent creative concept, not as a claim of ori
 
 ## V3.3
 Recompose explicitly applies objective and audience to the artwork folio even when edited copy is preserved. Replacement is an immediate, undoable action with a status message. Study and format previews use their native aspect ratios, and the gallery opens the selected artboard. The Inspector fingerprints current artwork so earlier measurements are labeled outdated and cannot be exported until refreshed; independent uploaded images remain valid. Manual positioning is bounded by the artboard and CTA text alignment is editable. Campaign export shows the estimated large-download warning, progress per format and final size. Initial rendering depends on core fonts and lockups only; image options load separately.
+
+## V3.3.1
+Removed the redundant hero artwork preview and its duplicate rendering. A compact two-column introduction gives the single live artboard priority; the main artboard loading state and all V3.3 interactions remain unchanged.
