@@ -28,3 +28,6 @@ Recompose explicitly applies objective and audience to the artwork folio even wh
 
 ## V3.3.1
 Removed the redundant hero artwork preview and its duplicate rendering. A compact two-column introduction gives the single live artboard priority; the main artboard loading state and all V3.3 interactions remain unchanged.
+
+### Analytics (V3.3.1)
+The existing portfolio GoatCounter account receives the canonical page path `/continuum-studio/` and separate events named `continuum-studio/<action>`. Events cover brief recomposition/replacement, selected direction/study/format, gallery opening, manual-edit entry, disruption and resolution, successful local inspections, and generated exports. Each event is emitted at most once per page load, with GoatCounter's normal session deduplication. Export events mean the file was generated and a browser download was initiated, not that the visitor saved it. No copy, uploaded artwork, file names, measurements, geometry, or personal fields are included. The asynchronous analytics script is nonessential; the studio works if it is blocked.
