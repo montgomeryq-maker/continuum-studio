@@ -129,3 +129,18 @@ details[open]>summary .group-chevron{transform:rotate(225deg)}
 .intro-copy{max-width:530px;justify-self:end;align-self:end;width:100%}
 @media(max-width:850px){.intro{grid-template-columns:minmax(0,1fr);gap:18px;padding:28px 0 24px}.intro>div:first-child{grid-column:auto}.intro-copy{justify-self:start;max-width:650px}}
 @media(max-width:590px){.intro{gap:14px;padding:22px 0}.intro-copy p{font-size:14px;line-height:1.5;margin-bottom:10px}.intro-copy .tag{font-size:9px}}
+
+/* V3.3.2 — prominent, accessible manual artboard editing. */
+.edit-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0;padding:12px 14px;border:1px solid #5a7498;border-radius:8px;background:#102541}
+.edit-primary{display:flex;gap:14px;align-items:center;min-width:0;flex-wrap:wrap}
+.edit-toolbar #edit-mode{min-height:44px;padding:11px 20px;font-size:16px;font-weight:650;line-height:1.2;justify-content:center;flex-shrink:0;border:1px solid var(--steel);background:var(--steel);color:var(--ink)}
+.edit-toolbar #edit-mode:hover{background:var(--paper);border-color:var(--paper)}
+.edit-toolbar #edit-mode[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.edit-toolbar:has(#edit-mode[aria-pressed=true]){border-color:var(--steel);background:#182e4a}
+#manual-edit-help{font-size:13px;line-height:1.4;color:var(--white);flex:1;min-width:140px}
+.edit-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.edit-toolbar .edit-actions button{font-size:12px;padding:8px 11px;min-height:34px}
+.edit-toolbar .snap-control{font-size:12px;margin-left:auto}
+.edit-controls{margin:12px 0 0;padding:16px;border:1px solid var(--steel);background:#102541;gap:12px}
+.edit-controls .edit-top label,.edit-controls .edit-type label,.edit-controls .geometry-fields label,.edit-controls p{font-size:12px}
+@media(max-width:590px){.edit-toolbar{padding:10px;gap:9px}.edit-primary{gap:8px}.edit-toolbar #edit-mode{width:100%}#manual-edit-help{font-size:12px}.edit-toolbar .snap-control{margin-left:0}}
